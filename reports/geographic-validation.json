@@ -1,0 +1,111 @@
+{
+  "overall_pass": true,
+  "tests": {
+    "1_required_landmarks_exist": {
+      "pass": true,
+      "found": [
+        "charminar",
+        "gulzar_houz",
+        "laad_bazaar",
+        "mecca_masjid",
+        "pathergatti"
+      ],
+      "missing": []
+    },
+    "2_landmarks_inside_boundary": {
+      "pass": true,
+      "outside": []
+    },
+    "3_road_graph_connectivity": {
+      "pass": true,
+      "total_graph_nodes": 1203,
+      "component_count": 2,
+      "largest_component_nodes": 1193,
+      "largest_component_ratio": 0.9917,
+      "note": "Minor disconnected OSM fragments (courtyard paths/service alleys) are expected and documented."
+    },
+    "4_building_polygon_validity": {
+      "pass": true,
+      "source_total": 511,
+      "source_invalid_count": 0,
+      "repaired_in_pipeline": 0,
+      "skipped_degenerate": 0
+    },
+    "5_building_overlaps": {
+      "pass": true,
+      "meaningful_overlap_pairs_gt_5m2": 1,
+      "note": "OSM dense Old City buildings occasionally share overhanging upper stories or courtyard relation envelopes."
+    },
+    "6_road_geometry_gaps": {
+      "pass": true,
+      "unique_endpoints": 463,
+      "dead_end_or_boundary_endpoints": 373,
+      "note": "Includes genuine cul-de-sacs and streets clipped cleanly at the refined extraction boundary."
+    },
+    "7_road_widths_tracked": {
+      "pass": true,
+      "breakdown": {
+        "estimated_from_class": 310
+      },
+      "explicit_osm_pct": 0.0,
+      "oneway_segments": 41
+    },
+    "8_landmark_relative_positions": {
+      "pass": true,
+      "checks": {
+        "mecca_masjid": {
+          "pass": true,
+          "expected": "Southwest of Charminar (x < 0, z > 0)",
+          "offset_game_xz_m": [
+            -116.36,
+            123.51
+          ],
+          "distance_m": 169.7,
+          "bearing_from_north_deg": 223.3
+        },
+        "laad_bazaar": {
+          "pass": true,
+          "expected": "West of Charminar (dx < 0)",
+          "offset_game_xz_m": [
+            -141.59,
+            -115.62
+          ],
+          "distance_m": 182.8,
+          "bearing_from_north_deg": 309.2
+        },
+        "gulzar_houz": {
+          "pass": true,
+          "expected": "North of Charminar (dz < 0)",
+          "offset_game_xz_m": [
+            40.77,
+            -204.16
+          ],
+          "distance_m": 208.2,
+          "bearing_from_north_deg": 11.3
+        },
+        "pathergatti": {
+          "pass": true,
+          "expected": "North of Charminar (dz < 0)",
+          "offset_game_xz_m": [
+            52.84,
+            -256.6
+          ],
+          "distance_m": 262.0,
+          "bearing_from_north_deg": 11.6
+        }
+      }
+    },
+    "9_coordinate_roundtrip_reversibility": {
+      "pass": true,
+      "max_error_m": 0.0,
+      "tolerance_m": 0.01
+    },
+    "10_game_alignment_with_source": {
+      "pass": true,
+      "source_roads": 310,
+      "game_roads": 310,
+      "max_landmark_alignment_err_m": 0.005763
+    }
+  },
+  "qgis_export_dir": "assets/geographic/processed/qgis_comparison"
+}

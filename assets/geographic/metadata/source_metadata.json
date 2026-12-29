@@ -1,0 +1,28 @@
+{
+  "source_name": "OpenStreetMap via Overpass API",
+  "source_url": "https://overpass-api.de/api/interpreter",
+  "osm_timestamp": "2026-12-29T13:51:08Z",
+  "extraction_date_utc": "2026-12-29T13:53:10.977748+00:00",
+  "source_crs": "EPSG:4326",
+  "processing_crs": "EPSG:32644",
+  "exploration_center_wgs84": {
+    "lat": 17.36156,
+    "lon": 78.47466
+  },
+  "exploration_radius_m": 1500,
+  "exploration_bbox_swne": {
+    "south": 17.34806,
+    "west": 78.46056,
+    "north": 17.37506,
+    "east": 78.48876
+  },
+  "element_counts": {
+    "node": 38021,
+    "way": 8937,
+    "relation": 11
+  },
+  "file_size_bytes": 4232564,
+  "license": "Open Database License (ODbL) 1.0",
+  "attribution": "\u00a9 OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
+  "query": "[out:json][timeout:90];\n(\n  way[\"highway\"](17.34806,78.46056,17.37506,78.48876);\n  way[\"building\"](17.34806,78.46056,17.37506,78.48876);\n  relation[\"building\"](17.34806,78.46056,17.37506,78.48876);\n  node[\"historic\"](17.34806,78.46056,17.37506,78.48876);\n  way[\"historic\"](17.34806,78.46056,17.37506,78.48876);\n  relation[\"historic\"](17.34806,78.46056,17.37506,78.48876);\n  node[\"tourism\"](17.34806,78.46056,17.37506,78.48876);\n  way[\"tourism\"](17.34806,78.46056,17.37506,78.48876);\n  node[\"amenity\"~\"^(place_of_worship|cafe|restaurant|fast_food|fountain|marketplace|bank|pharmacy|bakery)$\"](17.34806,78.46056,17.37506,78.48876);\n  way[\"amenity\"~\"^(place_of_worship|cafe|restaurant|fast_food|fountain|marketplace)$\"](17.34806,78.46056,17.37506,78.48876);\n  node[\"shop\"](17.34806,78.46056,17.37506,78.48876);\n  node[\"highway\"~\"^(crossing|traffic_signals|bus_stop)$\"](17.34806,78.46056,17.37506,78.48876);\n  node[\"name\"](17.34806,78.46056,17.37506,78.48876);\n  way[\"name\"~\"Charminar|Laad|Mecca|Makkah|Pathergatti|Gulzar|Kaman|Choodi|Bazaar|Masjid\",i](17.34806,78.46056,17.37506,78.48876);\n  relation[\"name\"~\"Charminar|Laad|Mecca|Makkah|Pathergatti|Gulzar|Kaman|Choodi|Bazaar|Masjid\",i](17.34806,78.46056,17.37506,78.48876);\n);\nout body;\n>;\nout skel qt;"
+}

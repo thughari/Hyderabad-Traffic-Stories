@@ -1,0 +1,13 @@
+{
+  "source_name": "Overture Maps Foundation \u2014 Buildings Theme (conflated Google Open Buildings, Microsoft Global ML Footprints, OpenStreetMap)",
+  "release": "2026-12-16.0",
+  "source_url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=buildings/type=building/*",
+  "bbox_wgs84": [
+    78.468,
+    17.356,
+    78.481,
+    17.367
+  ],
+  "feature_count": 5374,
+  "license": "ODbL 1.0 (https://docs.overturemaps.org/attribution/)"
+}

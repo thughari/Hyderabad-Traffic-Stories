@@ -1,0 +1,15 @@
+{
+  "exploration_extract_counts": {
+    "roads": 2372,
+    "buildings": 6519,
+    "landmarks": 26,
+    "pois": 135
+  },
+  "refined_boundary_counts": {
+    "core_radius_m": 560.0,
+    "roads": 310,
+    "buildings": 511,
+    "landmarks": 12,
+    "pois": 22
+  }
+}

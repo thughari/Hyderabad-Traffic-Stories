@@ -1,0 +1,116 @@
+{
+  "voices": {
+    "start_run": {
+      "speaker": "Chai Wallah",
+      "text": "Chalo bawa! Laad Bazaar mein garam garam chai wait kar rahi hai. Full send, no drama!",
+      "path": "res://assets/audio/voices/start_run.ogg",
+      "source": "Neural TTS (en-IN-PrabhatNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "restart_run": {
+      "speaker": "Chai Wallah",
+      "text": "Arey phir se chalo yaar! Naya kettle, naya josh! Hold my Irani chai!",
+      "path": "res://assets/audio/voices/restart_run.ogg",
+      "source": "Neural TTS (en-IN-PrabhatNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "bump_indicator": {
+      "speaker": "Auto Driver",
+      "text": "Oye bhai, indicator kahan hai?! Shadi mein gift kar diya kya? Dekh ke chala na!",
+      "path": "res://assets/audio/voices/bump_indicator.ogg",
+      "source": "Neural TTS (hi-IN-MadhurNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "bump_mirror": {
+      "speaker": "Auto Driver",
+      "text": "Arey ustaad! Side mirror selfie ki konnava enti? Chusi nadupu bhai!",
+      "path": "res://assets/audio/voices/bump_mirror.ogg",
+      "source": "Neural TTS (te-IN-MohanNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "bump_slow": {
+      "speaker": "Auto Driver",
+      "text": "Arey bro, chill! Formula One nahi hai, Charminar hai! Chai gira dega kya?!",
+      "path": "res://assets/audio/voices/bump_slow.ogg",
+      "source": "Neural TTS (en-IN-PrabhatNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "resolve_chai": {
+      "speaker": "Auto Driver",
+      "text": "Waah bhai waah! Ekdum kadak Irani chai! Saara gussa gayab, full friendship, no tension!",
+      "path": "res://assets/audio/voices/resolve_chai.ogg",
+      "source": "Neural TTS (hi-IN-MadhurNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "resolve_apologize": {
+      "speaker": "Auto Driver",
+      "text": "Arre koi baat nahi bawa! Dil se sorry bol diya, ab safe drive karo jaao!",
+      "path": "res://assets/audio/voices/resolve_apologize.ogg",
+      "source": "Neural TTS (en-IN-PrabhatNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "resolve_wait": {
+      "speaker": "Auto Driver",
+      "text": "Haan haan, khade raho aaram se. Next time indicator daalna bhai, samjhe?",
+      "path": "res://assets/audio/voices/resolve_wait.ogg",
+      "source": "Neural TTS (hi-IN-MadhurNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "spam_honk": {
+      "speaker": "Crowd",
+      "text": "Arey oye DJ! Horn baja baja ke kaan phaad diye yaar! Udte hue jaoge kya?",
+      "path": "res://assets/audio/voices/spam_honk.ogg",
+      "source": "Neural TTS (hi-IN-SwaraNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "yield_thanks": {
+      "speaker": "Pedestrian",
+      "text": "Arre wah bhai, thank you! Rare specimen in Old City traffic!",
+      "path": "res://assets/audio/voices/yield_thanks.ogg",
+      "source": "Neural TTS (en-IN-NeerjaExpressiveNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "jam_side": {
+      "speaker": "Traffic",
+      "text": "Arey mama side de! Subah se khada hoon, biryani thandi ho jayegi!",
+      "path": "res://assets/audio/voices/jam_side.ogg",
+      "source": "Neural TTS (hi-IN-MadhurNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "deliver_laad": {
+      "speaker": "Laad Bazaar",
+      "text": "Shukriya bhai! Ekdum kadak chai at Laad Bazaar! Tum toh legend nikle yaar!",
+      "path": "res://assets/audio/voices/deliver_laad.ogg",
+      "source": "Neural TTS (en-IN-NeerjaExpressiveNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "deliver_gulzar": {
+      "speaker": "Gulzar Houz",
+      "text": "Kya baat hai ustaad! Gulzar Houz ke saamne garam chai, peak Hyderabad vibes!",
+      "path": "res://assets/audio/voices/deliver_gulzar.ogg",
+      "source": "Neural TTS (en-IN-PrabhatNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "deliver_pathergatti": {
+      "speaker": "Pathergatti",
+      "text": "Mashallah! Ekdum solid delivery! Osmania biscuit pakka free hai aaj!",
+      "path": "res://assets/audio/voices/deliver_pathergatti.ogg",
+      "source": "Neural TTS (hi-IN-SwaraNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "victory": {
+      "speaker": "Old City",
+      "text": "Shabash bawa! Full swag delivery complete! Charminar ka real boss!",
+      "path": "res://assets/audio/voices/victory.ogg",
+      "source": "Neural TTS (en-IN-NeerjaExpressiveNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "timeout": {
+      "speaker": "Chai Wallah",
+      "text": "Arey yaar, chai thandi ho gayi! Koi nahi, ek ghoont maaro aur phir try karo!",
+      "path": "res://assets/audio/voices/timeout.ogg",
+      "source": "Neural TTS (en-IN-PrabhatNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    },
+    "pothole_ouch": {
+      "speaker": "Chai Wallah",
+      "text": "Ayyo baap re! Idi pothole ah, leka swimming pool ah?! Back poyindi bhai!",
+      "path": "res://assets/audio/voices/pothole_ouch.ogg",
+      "source": "Neural TTS (te-IN-MohanNeural) via edge-tts, ffmpeg-processed Vorbis OGG"
+    }
+  },
+  "sfx": {
+    "scooter_horn": "res://assets/audio/sfx/scooter_horn.ogg",
+    "scooter_engine_loop": "res://assets/audio/sfx/scooter_engine_loop.ogg",
+    "pothole_thud": "res://assets/audio/sfx/pothole_thud.ogg",
+    "bump_comedy": "res://assets/audio/sfx/bump_comedy.ogg",
+    "delivery_chime": "res://assets/audio/sfx/delivery_chime.ogg",
+    "victory_jingle": "res://assets/audio/sfx/victory_jingle.ogg",
+    "timeout_bell": "res://assets/audio/sfx/timeout_bell.ogg",
+    "old_city_ambience_loop": "res://assets/audio/sfx/old_city_ambience_loop.ogg"
+  }
+}

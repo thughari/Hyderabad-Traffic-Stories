@@ -1,0 +1,266 @@
+[
+  {
+    "osm_id": "way/238186115",
+    "landmark_key": "charminar",
+    "name": "Charminar",
+    "name_te": "\u0c1a\u0c3e\u0c30\u0c4d\u0c2e\u0c3f\u0c28\u0c3e\u0c30\u0c4d",
+    "name_ur": "",
+    "historic": "monument",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3616023,
+      "lon": 78.474641
+    },
+    "utm44n": {
+      "easting": 231641.531,
+      "northing": 1921323.584
+    },
+    "game": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.0
+    }
+  },
+  {
+    "osm_id": "node/4313322315",
+    "landmark_key": "gulzar_houz",
+    "name": "Gulzar houz (fountain)",
+    "name_te": "\u0c17\u0c41\u0c32\u0c4d\u0c1c\u0c3e\u0c30\u0c4d \u0c39\u0c4c\u0c1c\u0c4d",
+    "name_ur": "",
+    "historic": "archaeological_site",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3634508,
+      "lon": 78.4749992
+    },
+    "utm44n": {
+      "easting": 231682.304,
+      "northing": 1921527.742
+    },
+    "game": {
+      "x": 40.773,
+      "y": 0.0,
+      "z": -204.158
+    }
+  },
+  {
+    "osm_id": "way/116030267",
+    "landmark_key": "chowmahalla",
+    "name": "Chowmahalla Palace",
+    "name_te": "",
+    "name_ur": "",
+    "historic": "yes",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3578459,
+      "lon": 78.4716539
+    },
+    "utm44n": {
+      "easting": 231318.455,
+      "northing": 1920911.862
+    },
+    "game": {
+      "x": -323.077,
+      "y": 0.0,
+      "z": 411.721
+    }
+  },
+  {
+    "osm_id": "way/116029684",
+    "landmark_key": "mecca_masjid",
+    "name": "Mecca Masjid",
+    "name_te": "\u0c2e\u0c15\u0c4d\u0c15\u0c3e \u0c2e\u0c38\u0c40\u0c26\u0c41",
+    "name_ur": "\u0645\u06a9\u06c1 \u0645\u0633\u062c\u062f",
+    "historic": "yes",
+    "amenity": "place_of_worship",
+    "wgs84": {
+      "lat": 17.3604731,
+      "lon": 78.4735621
+    },
+    "utm44n": {
+      "easting": 231525.167,
+      "northing": 1921200.071
+    },
+    "game": {
+      "x": -116.365,
+      "y": 0.0,
+      "z": 123.512
+    }
+  },
+  {
+    "osm_id": "way/1159182081",
+    "landmark_key": "laad_bazaar",
+    "name": "Laad Bazaar",
+    "name_te": "",
+    "name_ur": "",
+    "historic": "",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3626296,
+      "lon": 78.4732953
+    },
+    "utm44n": {
+      "easting": 231499.947,
+      "northing": 1921439.208
+    },
+    "game": {
+      "x": -141.585,
+      "y": 0.0,
+      "z": -115.624
+    }
+  },
+  {
+    "osm_id": "way/238191404",
+    "landmark_key": "pathergatti",
+    "name": "Pathergatti Road",
+    "name_te": "\u0c2a\u0c20\u0c47\u0c30\u0c4d\u0c17\u0c1f\u0c4d\u0c1f\u0c3f \u0c30\u0c4b\u0c21\u0c4d\u0c21\u0c41",
+    "name_ur": "",
+    "historic": "",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3639258,
+      "lon": 78.4751062
+    },
+    "utm44n": {
+      "easting": 231694.372,
+      "northing": 1921580.18
+    },
+    "game": {
+      "x": 52.84,
+      "y": 0.0,
+      "z": -256.596
+    }
+  },
+  {
+    "osm_id": "node/626897780",
+    "landmark_key": "char_kaman",
+    "name": "Kali Kaman",
+    "name_te": "\u0c15\u0c3e\u0c32\u0c3f \u0c15\u0c2e\u0c3e\u0c28\u0c4d",
+    "name_ur": "",
+    "historic": "",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3630365,
+      "lon": 78.475956
+    },
+    "utm44n": {
+      "easting": 231783.429,
+      "northing": 1921480.533
+    },
+    "game": {
+      "x": 141.898,
+      "y": 0.0,
+      "z": -156.949
+    }
+  },
+  {
+    "osm_id": "node/626926304",
+    "landmark_key": "",
+    "name": "Mehboob Chowk Clock Tower",
+    "name_te": "",
+    "name_ur": "",
+    "historic": "monument",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3618794,
+      "lon": 78.4709135
+    },
+    "utm44n": {
+      "easting": 231245.613,
+      "northing": 1921359.481
+    },
+    "game": {
+      "x": -395.918,
+      "y": 0.0,
+      "z": -35.897
+    }
+  },
+  {
+    "osm_id": "way/238186614",
+    "landmark_key": "",
+    "name": "Shahi Maqbara",
+    "name_te": "",
+    "name_ur": "",
+    "historic": "tomb",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3602854,
+      "lon": 78.4736695
+    },
+    "utm44n": {
+      "easting": 231536.311,
+      "northing": 1921179.137
+    },
+    "game": {
+      "x": -105.221,
+      "y": 0.0,
+      "z": 144.447
+    }
+  },
+  {
+    "osm_id": "way/238192600",
+    "landmark_key": "",
+    "name": "Moghalpura Tomb",
+    "name_te": "",
+    "name_ur": "",
+    "historic": "archaeological_site",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.357295,
+      "lon": 78.4764289
+    },
+    "utm44n": {
+      "easting": 231825.345,
+      "northing": 1920844.184
+    },
+    "game": {
+      "x": 183.814,
+      "y": 0.0,
+      "z": 479.4
+    }
+  },
+  {
+    "osm_id": "way/576023427",
+    "landmark_key": "char_kaman",
+    "name": "Char Kaman",
+    "name_te": "",
+    "name_ur": "",
+    "historic": "city_gate",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3624679,
+      "lon": 78.4748502
+    },
+    "utm44n": {
+      "easting": 231665.035,
+      "northing": 1921419.126
+    },
+    "game": {
+      "x": 23.504,
+      "y": 0.0,
+      "z": -95.542
+    }
+  },
+  {
+    "osm_id": "way/753429553",
+    "landmark_key": "char_kaman",
+    "name": "Machli Kaman",
+    "name_te": "",
+    "name_ur": "",
+    "historic": "city_gate",
+    "amenity": "",
+    "wgs84": {
+      "lat": 17.3643921,
+      "lon": 78.4752195
+    },
+    "utm44n": {
+      "easting": 231707.097,
+      "northing": 1921631.649
+    },
+    "game": {
+      "x": 65.566,
+      "y": 0.0,
+      "z": -308.066
+    }
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "source": "Overture Maps Foundation 2026-12-16.0 (conflated Google Open Buildings + Microsoft ML + OSM)",
+  "chunk_size_m": 250.0,
+  "total_buildings": 3511,
+  "skipped_landmark_exclusion": 6,
+  "skipped_road_clearance": 23,
+  "height_sources": {
+    "estimated_rule": 3508,
+    "overture_height": 1,
+    "overture_floors": 2
+  },
+  "district_counts": {
+    "old_city_market": 2079,
+    "pathergatti": 901,
+    "laad_bazaar": 331,
+    "mecca_masjid": 95,
+    "gulzar_houz": 62,
+    "charminar_core": 43
+  },
+  "preset_counts": {
+    "historic_commercial": 820,
+    "traditional_residential": 1320,
+    "market_arcade": 1336,
+    "modern_commercial": 34,
+    "religious": 1
+  },
+  "source_dataset_counts": {
+    "Google Open Buildings": 2942,
+    "OpenStreetMap": 504,
+    "Microsoft ML Buildings": 65
+  },
+  "chunks": [
+    "-1_-1",
+    "-1_-2",
+    "-1_-3",
+    "-1_0",
+    "-1_1",
+    "-1_2",
+    "-2_-1",
+    "-2_-2",
+    "-2_-3",
+    "-2_0",
+    "-2_1",
+    "-2_2",
+    "-3_-1",
+    "-3_-2",
+    "-3_0",
+    "-3_1",
+    "0_-1",
+    "0_-2",
+    "0_-3",
+    "0_0",
+    "0_1",
+    "0_2",
+    "1_-1",
+    "1_-2",
+    "1_-3",
+    "1_0",
+    "1_1",
+    "1_2",
+    "2_-1",
+    "2_-2",
+    "2_0",
+    "2_1"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "source_crs": "EPSG:4326",
+  "metric_crs": "EPSG:32644",
+  "utm_zone": 44,
+  "hemisphere": "north",
+  "origin_name": "Charminar",
+  "origin_osm_id": "way/238186115",
+  "origin_wgs84": {
+    "lon": 78.4746410478503,
+    "lat": 17.361602324449372
+  },
+  "origin_utm44n": {
+    "easting": 231641.53142932855,
+    "northing": 1921323.58351536
+  },
+  "axes": {
+    "+X": "East (metres)",
+    "+Y": "Up (metres)",
+    "+Z": "South (metres, so -Z is North)"
+  },
+  "formulas": {
+    "game_x": "easting - origin_easting",
+    "game_z": "-(northing - origin_northing)",
+    "easting": "game_x + origin_easting",
+    "northing": "-game_z + origin_northing"
+  }
+}
