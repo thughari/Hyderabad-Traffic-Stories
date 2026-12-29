@@ -38,34 +38,32 @@ Then:
 
 ---
 
-## Real-World Hyderabad Old City Reconstruction
+## Real-World Gachibowli & Financial District Map
 
-- **Geographic Source:** OpenStreetMap via Overpass API (`assets/geographic/raw/charminar_osm_raw.json`, **4.04 MB**, `38,021` nodes, `8,937` ways, `11` relations, **ODbL 1.0**).
-- **CRS & Origin:** `EPSG:4326` (WGS84) → `EPSG:32644` (UTM Zone 44N) → local Godot origin at real OSM **Charminar** (`way/238186115`, `17.3616023° N, 78.4746410° E`).
-- **Architectural Presets** assigned to every extruded building polygon: `historic_commercial`, `traditional_residential`, `modern_commercial`, `religious`, `market_arcade`.
-- **10/10 Geographic Validation Checks Passed** — see [geographic-validation.md](reports/geographic-validation.md), [topdown-qa-map.png](reports/topdown-qa-map.png), and QGIS comparison exports in `assets/geographic/processed/qgis_comparison/`.
+- **Active map data:** OpenStreetMap via Overpass API (`assets/geographic/raw/gachibowli_osm_raw.json`, about 36.5 MB, 256,091 elements, ODbL 1.0). It includes mapped roads, building footprints, place names, parks, waterways, and trees in a 17.396-17.464 N / 78.309-78.390 E extract.
+- **Coordinate system:** WGS84 (`EPSG:4326`) is projected to UTM Zone 44N (`EPSG:32644`) and then to Godot coordinates. The map origin is 17.42900 N, 78.35050 E.
+- **Generated 3D city:** `tools/geography/build_gachibowli.py` creates a 3.15 km-radius playable map with 19,203 road segments, 9,086 extruded building footprints, 1,035 named places, parks, waterways, and mapped trees. OSM-tagged heights and floor counts are used where present; untagged building heights are visual estimates.
+- **Attribution:** Map data © OpenStreetMap contributors, licensed under ODbL 1.0. No Google Maps tiles or map artwork are used.
+- The previous Charminar/Old City extracts remain in the repository as historical map data; they are not the active game map.
 
 ---
 
 ## Asset Pipeline Commands
 
 ```bash
-# Re-run GIS pipeline (uses cached raw OSM extract by default)
-python tools/geography/extract_features.py
-python tools/geography/project_coordinates.py
-python tools/geography/process_roads.py
-python tools/geography/process_buildings.py
-python tools/geography/validate_geometry.py
-python tools/geography/generate_report.py
+# Download or reuse the cached open Gachibowli/Financial District extract
+python tools/geography/download_gachibowli_osm.py
 
-# Rebuild exact Shapely boolean-unioned v2 Old City GLBs + morning PBR textures
+# Rebuild the active map GLBs, navigation data, and map coordinate origin
+python tools/geography/build_gachibowli.py
+
+# Regenerate the shared morning PBR textures
 python tools/materials/generate_morning_textures.py
-python tools/geography/build_city_v2.py
 
 # Rebuild all 4 realistic Blender 5.3.1 vehicles (+Z forward natively in Godot!)
 blender --background --python tools/blender/build_vehicles_v2_blender.py
 
-# Regenerate hero landmarks (Charminar, Mecca Masjid, Bhagyalaxmi Shrine)
+# Regenerate legacy Old City hero landmarks (not used by the active map)
 blender --background --python tools/blender/build_hero_assets_blender.py
 
 # Regenerate expressive Hyderabadi meme-style .ogg voice dialogue via edge-tts + ffmpeg
@@ -100,7 +98,8 @@ scripts/                      # GDScript codebase
 shaders/
   dusk_sky.gdshader           # Analytical twilight cloud sky + Mie sun + stars
 assets/
-  geographic/                 # Raw OSM/Overture, processed chunks, QGIS exports, metadata
+geographic/                 # Gachibowli OSM extract, map metadata, and historical Old City data
+models/city_v2/              # Active Gachibowli road, building, park, water, and tree GLBs
   textures/polyhaven/         # CC0 1K scanned PBR maps (asphalt, cobblestone, concrete, plaster, stone)
   models/landmarks/           # 5 custom landmark GLBs
   models/vehicles/            # player_scooter, auto_rickshaw, rtc_bus GLBs

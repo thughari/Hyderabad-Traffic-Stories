@@ -8,7 +8,15 @@ signal start_pressed
 signal resume_pressed
 signal restart_pressed
 signal camera_toggle_pressed
+signal camera_zoom_delta(factor: float)
+signal camera_center_pressed
+signal graphics_preset_changed(preset: String)
+signal weather_cycle_pressed
+signal color_grade_changed(preset: String)
 signal mute_toggle_pressed
+signal map_toggle_pressed
+signal waypoint_selected(pos: Vector3, label: String)
+signal waypoint_cleared
 signal choice_selected(choice: String)
 signal touch_input(throttle: float, steer: float)
 signal touch_honk
@@ -24,6 +32,11 @@ var _touch_bar: HBoxContainer
 var _minimap: Minimap
 var _minimap_wrap: Control
 var _minimap_lbl: Label
+var _full_map: FullMapOverlay
+var _speed_lbl: Label
+var _heading_lbl: Label
+var _cam_bar: PanelContainer
+var _wx_btn: Button
 
 var _route_lbl: Label
 var _timer_lbl: Label
@@ -74,10 +87,10 @@ func _build_ui() -> void:
 	add_child(_hud_bar)
 
 	var route_p := PanelContainer.new()
-	route_p.add_theme_stylebox_override("panel", _make_box_style(cream, ink))
+	route_p.add_theme_stylebox_override("panel", _make_box_style(dusk, marigold, 12))
 	_route_lbl = Label.new()
-	_route_lbl.text = "STOP 1/3 · Laad Bazaar"
-	_route_lbl.add_theme_color_override("font_color", ink)
+	_route_lbl.text = "Gachibowli · Click Minimap or Tab to mark a point"
+	_route_lbl.add_theme_color_override("font_color", Color("fff6e0"))
 	route_p.add_child(_route_lbl)
 	_hud_bar.add_child(route_p)
 
@@ -86,23 +99,28 @@ func _build_ui() -> void:
 	_hud_bar.add_child(spacer)
 
 	var stats_p := PanelContainer.new()
-	stats_p.add_theme_stylebox_override("panel", _make_box_style(cream, ink))
+	stats_p.add_theme_stylebox_override("panel", _make_box_style(dusk, Color("ffbe42"), 12))
 	var sh := HBoxContainer.new()
-	sh.add_theme_constant_override("separation", 16)
-	_timer_lbl = Label.new(); _timer_lbl.text = "3:00"; _timer_lbl.add_theme_color_override("font_color", ink)
-	_stops_lbl = Label.new(); _stops_lbl.text = "0/3"; _stops_lbl.add_theme_color_override("font_color", Color("1d7a74"))
-	_calm_lbl = Label.new(); _calm_lbl.text = "CALM 50"; _calm_lbl.add_theme_color_override("font_color", Color("1d7a74"))
-	_chai_lbl = Label.new(); _chai_lbl.text = "CHAI 100%"; _chai_lbl.add_theme_color_override("font_color", Color("b84426"))
-	for l in [_timer_lbl, _stops_lbl, _calm_lbl, _chai_lbl]:
+	sh.add_theme_constant_override("separation", 14)
+	_speed_lbl = Label.new(); _speed_lbl.text = "0 km/h"; _speed_lbl.add_theme_color_override("font_color", Color("fff6e0"))
+	_heading_lbl = Label.new(); _heading_lbl.text = "N"; _heading_lbl.add_theme_color_override("font_color", Color("5eead4"))
+	_timer_lbl = Label.new(); _timer_lbl.text = "OPEN"; _timer_lbl.add_theme_color_override("font_color", Color("fbbf24"))
+	_stops_lbl = Label.new(); _stops_lbl.visible = false
+	_calm_lbl = Label.new(); _calm_lbl.visible = false
+	_chai_lbl = Label.new(); _chai_lbl.visible = false
+	for l in [_timer_lbl, _speed_lbl, _heading_lbl]:
 		sh.add_child(l)
 	stats_p.add_child(sh)
 	_hud_bar.add_child(stats_p)
 
-	for spec in [["Cam (C)", "cam"], ["Audio (M)", "mute"], ["Pause (P)", "pause"]]:
+	for spec in [["Golden (F)", "wx"], ["Map (Tab)", "map"], ["Cam (C)", "cam"], ["Audio (M)", "mute"], ["Pause (P)", "pause"]]:
 		var btn := Button.new()
 		btn.text = spec[0]
+		if spec[1] == "wx": _wx_btn = btn
 		btn.pressed.connect(func():
-			if spec[1] == "cam": camera_toggle_pressed.emit()
+			if spec[1] == "wx": weather_cycle_pressed.emit()
+			elif spec[1] == "map": map_toggle_pressed.emit()
+			elif spec[1] == "cam": camera_toggle_pressed.emit()
 			elif spec[1] == "mute": mute_toggle_pressed.emit()
 			else: resume_pressed.emit()
 		)
@@ -129,11 +147,12 @@ func _build_ui() -> void:
 	_minimap_wrap.offset_bottom = -38
 	_minimap_wrap.offset_left = -202
 	_minimap_wrap.offset_top = -246
-	_minimap_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_minimap_wrap.mouse_filter = Control.MOUSE_FILTER_PASS
 	_minimap_wrap.visible = false
 	_minimap = Minimap.new()
 	_minimap.position = Vector2(5, 0)
 	_minimap.size = Vector2(176, 176)
+	_minimap.minimap_clicked.connect(func(): map_toggle_pressed.emit())
 	_minimap_wrap.add_child(_minimap)
 	var mp_pill := PanelContainer.new()
 	mp_pill.add_theme_stylebox_override("panel", _make_box_style(dusk, marigold, 99))
@@ -141,7 +160,7 @@ func _build_ui() -> void:
 	mp_pill.custom_minimum_size = Vector2(186, 28)
 	mp_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_minimap_lbl = Label.new()
-	_minimap_lbl.text = "↑ HEADING · Old City"
+	_minimap_lbl.text = "Click Map · Free Explore"
 	_minimap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_minimap_lbl.add_theme_color_override("font_color", Color("fff3d4"))
 	_minimap_lbl.add_theme_font_size_override("font_size", 11)
@@ -149,9 +168,48 @@ func _build_ui() -> void:
 	_minimap_wrap.add_child(mp_pill)
 	add_child(_minimap_wrap)
 
-	# --- Live WGS84 Coordinate Attribution ---
+	# --- Free Aerial Camera Controls Bar (visible only while Cam (C) is active) ---
+	_cam_bar = PanelContainer.new()
+	_cam_bar.add_theme_stylebox_override("panel", _make_box_style(dusk, marigold, 99))
+	_cam_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_cam_bar.offset_bottom = -52
+	_cam_bar.offset_top = -100
+	_cam_bar.offset_left = -380
+	_cam_bar.offset_right = 380
+	_cam_bar.visible = false
+	var ch := HBoxContainer.new()
+	ch.alignment = BoxContainer.ALIGNMENT_CENTER
+	ch.add_theme_constant_override("separation", 8)
+	var cam_hint := Label.new()
+	cam_hint.text = "Free Cam · Click: Focus · Drag: Pan · R-Drag/Q·E: Orbit · Scroll: Zoom · WASD"
+	cam_hint.add_theme_color_override("font_color", Color("fff6e0"))
+	cam_hint.add_theme_font_size_override("font_size", 12)
+	ch.add_child(cam_hint)
+	for spec in [["−", "zout"], ["+", "zin"], ["Center", "center"], ["Back (C)", "exit"]]:
+		var cb := Button.new()
+		cb.text = spec[0]
+		cb.custom_minimum_size = Vector2(36 if spec[0].length() == 1 else 66, 28)
+		var ck: String = spec[1]
+		cb.pressed.connect(func():
+			if ck == "zout": camera_zoom_delta.emit(1.28)
+			elif ck == "zin": camera_zoom_delta.emit(0.78)
+			elif ck == "center": camera_center_pressed.emit()
+			else: camera_toggle_pressed.emit()
+		)
+		ch.add_child(cb)
+	_cam_bar.add_child(ch)
+	add_child(_cam_bar)
+
+	# --- Full-Screen Interactive Click-to-Mark Map Overlay ---
+	_full_map = FullMapOverlay.new()
+	_full_map.waypoint_picked.connect(func(pos, lbl): waypoint_selected.emit(pos, lbl))
+	_full_map.waypoint_cleared.connect(func(): waypoint_cleared.emit())
+	_full_map.close_requested.connect(func(): map_toggle_pressed.emit())
+	add_child(_full_map)
+
+	# --- Live WGS84 Coordinate Readout ---
 	_geo_lbl = Label.new()
-	_geo_lbl.text = "17.36160°N, 78.47464°E · © OpenStreetMap contributors"
+	_geo_lbl.text = "17.43950°N, 78.36450°E"
 	_geo_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_geo_lbl.offset_top = -30
 	_geo_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -219,17 +277,17 @@ func _build_ui() -> void:
 	tv.alignment = BoxContainer.ALIGNMENT_CENTER
 	tv.add_theme_constant_override("separation", 12)
 	var title := Label.new()
-	title.text = "HYDERABAD RUSH HOUR\nChai Run (Real Old City 3D)"
+	title.text = "HYDERABAD RUSH HOUR\nGachibowli IT Corridor (Real 3D)"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", ink)
 	tv.add_child(title)
 	var sub := Label.new()
-	sub.text = "Charminar · Laad Bazaar · Mecca Masjid · Pathergatti · Gulzar Houz\nReal OpenStreetMap Data (ODbL) + Recorded Voices"
+	sub.text = "Gachibowli Flyover · DLF Cyber City · IIIT-H · Biodiversity Park · Raidurg Metro"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_color_override("font_color", Color("432f3a"))
 	tv.add_child(sub)
 	var start_btn := Button.new()
-	start_btn.text = "Start Chai Run"
+	start_btn.text = "Start Exploring"
 	start_btn.pressed.connect(func(): start_pressed.emit())
 	tv.add_child(start_btn)
 	_title_panel.add_child(tv)
@@ -239,13 +297,24 @@ func _build_ui() -> void:
 	_pause_panel = PanelContainer.new()
 	_pause_panel.add_theme_stylebox_override("panel", _make_box_style(cream, ink, 16))
 	_pause_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_pause_panel.offset_left = -160; _pause_panel.offset_right = 160; _pause_panel.offset_top = -90; _pause_panel.offset_bottom = 90
+	_pause_panel.offset_left = -195; _pause_panel.offset_right = 195; _pause_panel.offset_top = -155; _pause_panel.offset_bottom = 155
 	_pause_panel.visible = false
-	var pv := VBoxContainer.new(); pv.alignment = BoxContainer.ALIGNMENT_CENTER
+	var pv := VBoxContainer.new(); pv.alignment = BoxContainer.ALIGNMENT_CENTER; pv.add_theme_constant_override("separation", 6)
 	var pl := Label.new(); pl.text = "Chai Break — Paused"; pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pl.add_theme_color_override("font_color", ink)
 	var rb := Button.new(); rb.text = "Resume"; rb.pressed.connect(func(): resume_pressed.emit())
 	var rs := Button.new(); rs.text = "Restart"; rs.pressed.connect(func(): restart_pressed.emit())
-	pv.add_child(pl); pv.add_child(rb); pv.add_child(rs)
+	var gql := Label.new(); gql.text = "Graphics Quality"; gql.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; gql.add_theme_color_override("font_color", Color("432f3a"))
+	var gq := OptionButton.new()
+	for p_name in ["Ultra", "High", "Medium", "Low", "Mobile"]:
+		gq.add_item(p_name)
+	gq.select(1) # High default for Desktop GTX 1650
+	gq.item_selected.connect(func(idx: int): graphics_preset_changed.emit(gq.get_item_text(idx)))
+	var cgl := Label.new(); cgl.text = "Color Grading"; cgl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cgl.add_theme_color_override("font_color", Color("432f3a"))
+	var cg := OptionButton.new()
+	for g_name in ["Daylight", "Golden Hour", "Overcast", "Rainy", "Storm", "Night", "Cinematic"]:
+		cg.add_item(g_name)
+	cg.item_selected.connect(func(idx: int): color_grade_changed.emit(cg.get_item_text(idx)))
+	pv.add_child(pl); pv.add_child(rb); pv.add_child(rs); pv.add_child(gql); pv.add_child(gq); pv.add_child(cgl); pv.add_child(cg)
 	_pause_panel.add_child(pv); add_child(_pause_panel)
 
 	# --- End Screen ---
@@ -291,26 +360,52 @@ func _process(delta: float) -> void:
 
 func set_mode(mode: String) -> void:
 	_title_panel.visible = (mode == "title")
-	_hud_bar.visible = (mode != "title")
+	_hud_bar.visible = (mode not in ["title", "map"])
 	_pause_panel.visible = (mode == "paused")
 	_end_panel.visible = (mode == "ended")
 	_bump_panel.visible = (mode == "bump")
 	if _minimap_wrap != null:
 		_minimap_wrap.visible = (mode in ["playing", "paused"])
+	if _full_map != null:
+		_full_map.visible = (mode == "map")
+		if mode == "map":
+			_full_map._sync_to_viewport()
+	if _cam_bar != null and mode != "playing":
+		_cam_bar.visible = false
+
+func set_aerial_cam_ui(active: bool) -> void:
+	if _cam_bar != null:
+		_cam_bar.visible = active
+
+func set_weather_label(mode_name: String) -> void:
+	if _wx_btn != null:
+		_wx_btn.text = "%s (F)" % mode_name
 
 func setup_minimap(segs: Array, lm_by_key: Dictionary) -> void:
 	if _minimap != null:
 		_minimap.setup(segs, lm_by_key)
+	if _full_map != null:
+		_full_map.setup(segs, lm_by_key)
 
 func update_minimap(p_pos: Vector3, p_yaw: float, stop_pos: Vector3, show_stop: bool, stop_label: String, traffic_arr: Array) -> void:
 	if _minimap != null:
 		_minimap.update_state(p_pos, p_yaw, stop_pos, show_stop, stop_label, traffic_arr)
+	if _full_map != null:
+		_full_map.update_state(p_pos, p_yaw, stop_pos, show_stop, stop_label, traffic_arr)
 	if _minimap_lbl != null:
 		if show_stop:
 			var d := int(round(Vector2(stop_pos.x - p_pos.x, stop_pos.z - p_pos.z).length()))
 			_minimap_lbl.text = "→ %s · %d m" % [stop_label, d]
 		else:
-			_minimap_lbl.text = "↑ HEADING · Old City"
+			_minimap_lbl.text = "Click Map · Set Pin"
+
+func update_explore_hud(speed_kmh: int, heading_str: String, route_text: String, geo_lat: float, geo_lon: float) -> void:
+	if _speed_lbl != null:
+		_speed_lbl.text = "%d km/h" % speed_kmh
+	if _heading_lbl != null:
+		_heading_lbl.text = heading_str
+	_route_lbl.text = route_text
+	_geo_lbl.text = "%.5f°N, %.5f°E" % [geo_lat, geo_lon]
 
 func show_bump(title_text: String) -> void:
 	_bump_title.text = title_text
@@ -326,7 +421,7 @@ func update_hud(time_left: float, stops_done: int, calm: int, chai_pct: int, rou
 	_calm_lbl.text = "CALM %d" % calm
 	_chai_lbl.text = "CHAI %d%%" % chai_pct
 	_route_lbl.text = route_text
-	_geo_lbl.text = "%.5f°N, %.5f°E · © OpenStreetMap contributors" % [geo_lat, geo_lon]
+	_geo_lbl.text = "%.5f°N, %.5f°E" % [geo_lat, geo_lon]
 
 func show_end(won: bool, stops_done: int, calm: int, time_left: float, bumps: int) -> void:
 	_end_title.text = "Shabash, Ustaad!" if won else "Time's Up, Bhai!"

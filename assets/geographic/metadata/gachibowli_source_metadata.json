@@ -1,0 +1,22 @@
+{
+  "source_name": "OpenStreetMap via Overpass API",
+  "source_url": "https://overpass-api.de/api/interpreter",
+  "osm_timestamp": "2026-12-29T15:18:15Z",
+  "extraction_date_utc": "2026-12-29T15:19:42.341790+00:00",
+  "source_crs": "EPSG:4326",
+  "bbox_south_west_north_east": {
+    "south": 17.396,
+    "west": 78.309,
+    "north": 17.464,
+    "east": 78.39
+  },
+  "element_counts": {
+    "node": 221867,
+    "way": 34040,
+    "relation": 184
+  },
+  "file_size_bytes": 38251993,
+  "license": "Open Database License (ODbL) 1.0",
+  "attribution": "\u00a9 OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
+  "query": "[out:json][timeout:180];\n(\n  way[\"highway\"](17.396,78.309,17.464,78.39);\n  way[\"building\"](17.396,78.309,17.464,78.39);\n  relation[\"building\"](17.396,78.309,17.464,78.39);\n  way[\"landuse\"](17.396,78.309,17.464,78.39);\n  relation[\"landuse\"](17.396,78.309,17.464,78.39);\n  way[\"natural\"](17.396,78.309,17.464,78.39);\n  relation[\"natural\"](17.396,78.309,17.464,78.39);\n  way[\"waterway\"](17.396,78.309,17.464,78.39);\n  relation[\"waterway\"](17.396,78.309,17.464,78.39);\n  node[\"name\"](17.396,78.309,17.464,78.39);\n  way[\"name\"](17.396,78.309,17.464,78.39);\n  relation[\"name\"](17.396,78.309,17.464,78.39);\n  node[\"amenity\"](17.396,78.309,17.464,78.39);\n  way[\"amenity\"](17.396,78.309,17.464,78.39);\n  node[\"leisure\"](17.396,78.309,17.464,78.39);\n  way[\"leisure\"](17.396,78.309,17.464,78.39);\n  relation[\"leisure\"](17.396,78.309,17.464,78.39);\n  node[\"tourism\"](17.396,78.309,17.464,78.39);\n  way[\"tourism\"](17.396,78.309,17.464,78.39);\n  node[\"office\"](17.396,78.309,17.464,78.39);\n  way[\"office\"](17.396,78.309,17.464,78.39);\n  node[\"shop\"](17.396,78.309,17.464,78.39);\n  node[\"natural\"=\"tree\"](17.396,78.309,17.464,78.39);\n);\nout body geom;\n>;\nout skel qt;"
+}

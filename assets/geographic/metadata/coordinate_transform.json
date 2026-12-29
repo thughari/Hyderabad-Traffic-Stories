@@ -3,15 +3,15 @@
   "metric_crs": "EPSG:32644",
   "utm_zone": 44,
   "hemisphere": "north",
-  "origin_name": "Charminar",
-  "origin_osm_id": "way/238186115",
+  "origin_name": "Gachibowli and Financial District map center",
+  "origin_osm_id": "",
   "origin_wgs84": {
-    "lon": 78.4746410478503,
-    "lat": 17.361602324449372
+    "lon": 78.3505,
+    "lat": 17.429
   },
   "origin_utm44n": {
-    "easting": 231641.53142932855,
-    "northing": 1921323.58351536
+    "easting": 218545.2678556433,
+    "northing": 1928964.3318346052
   },
   "axes": {
     "+X": "East (metres)",
@@ -23,5 +23,6 @@
     "game_z": "-(northing - origin_northing)",
     "easting": "game_x + origin_easting",
     "northing": "-game_z + origin_northing"
-  }
+  },
+  "source": "OpenStreetMap contributors (ODbL 1.0)"
 }

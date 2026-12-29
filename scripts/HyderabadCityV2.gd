@@ -1,11 +1,9 @@
 class_name HyderabadCityV2
 extends Node3D
-## Clean v2 Real-World Hyderabad Old City loader powered by EXACT Shapely boolean-unioned GLBs
-## generated from cached OpenStreetMap + Overture Maps (`tools/geography/build_city_v2.py`).
-## Zero overlapping road ribbons, zero stepped curb triangles, crisp sunlit morning PBR materials,
-## real Charminar / Mecca Masjid / Gulzar Houz / Char Kaman / Pathergatti / Bhagyalaxmi alignment!
+## Real-world Gachibowli and Financial District map built from OpenStreetMap data.
 
 const ROYAL_AXIS_ROT_Y := -deg_to_rad(11.7)
+const ROAD_GRID_SIZE := 250.0
 
 const MORNING_FACADE_NAMES := [
 	"facade_cream_heritage", "facade_ochre_pathergatti", "facade_mint_oldcity",
@@ -19,6 +17,7 @@ var drivable_segments: Array = []
 var node_ids: Array = []
 var landmarks: Array = []
 var landmarks_by_key: Dictionary = {}
+var road_grid: Dictionary = {}
 
 func _load_tex(p: String) -> Texture2D:
 	return ResourceLoader.load(p) as Texture2D if ResourceLoader.exists(p) else null
@@ -41,12 +40,24 @@ func init_world() -> void:
 				var k := str(lm.get("landmark_key", ""))
 				if k != "" and not landmarks_by_key.has(k):
 					landmarks_by_key[k] = lm
+			for segment_v in drivable_segments:
+				var segment: Dictionary = segment_v
+				var min_x := int(floor(minf(float(segment["ax"]), float(segment["bx"])) / ROAD_GRID_SIZE))
+				var max_x := int(floor(maxf(float(segment["ax"]), float(segment["bx"])) / ROAD_GRID_SIZE))
+				var min_z := int(floor(minf(float(segment["az"]), float(segment["bz"])) / ROAD_GRID_SIZE))
+				var max_z := int(floor(maxf(float(segment["az"]), float(segment["bz"])) / ROAD_GRID_SIZE))
+				for gx in range(min_x, max_x + 1):
+					for gz in range(min_z, max_z + 1):
+						var cell := "%d_%d" % [gx, gz]
+						if not road_grid.has(cell):
+							road_grid[cell] = []
+						(road_grid[cell] as Array).append(segment)
 
-	# 1. Clean warm Deccan earth/pavement base ground far beyond city core (no floating edge!)
+	# 1. Ground plane extends beyond the complete neighborhood extract.
 	var ground_body := StaticBody3D.new()
 	var g_mesh := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(2600.0, 2600.0)
+	plane.size = Vector2(6800.0, 6800.0)
 	var g_mat := StandardMaterial3D.new()
 	g_mat.albedo_texture = _load_tex("res://assets/textures/polyhaven/concrete_roof/albedo.png")
 	g_mat.albedo_color = Color(0.84, 0.79, 0.71)
@@ -58,7 +69,7 @@ func init_world() -> void:
 	g_mesh.material_override = g_mat
 	var g_col := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(2600.0, 0.2, 2600.0)
+	box.size = Vector3(6800.0, 0.2, 6800.0)
 	g_col.shape = box
 	g_col.position.y = -0.1
 	ground_body.add_child(g_mesh)
@@ -77,7 +88,20 @@ func init_world() -> void:
 	asph_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_load_glb_override("res://assets/models/city_v2/roads_asphalt.glb", asph_mat, false)
 
-	# 3. Exact Raised Sidewalks & Charminar Pedestrian Promenade (crisp cobblestone UVs!)
+	var green_mat := StandardMaterial3D.new()
+	green_mat.albedo_color = Color("6b965f")
+	green_mat.roughness = 0.95
+	green_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_load_glb_override("res://assets/models/city_v2/parks_green.glb", green_mat, false)
+
+	var water_mat := StandardMaterial3D.new()
+	water_mat.albedo_color = Color("589bb8")
+	water_mat.roughness = 0.34
+	water_mat.metallic = 0.04
+	water_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_load_glb_override("res://assets/models/city_v2/water_features.glb", water_mat, false)
+
+	# 3. Raised sidewalks and pedestrian ways.
 	var sw_mat := StandardMaterial3D.new()
 	sw_mat.albedo_texture = _load_tex("res://assets/textures/polyhaven/cobblestone/albedo.png")
 	sw_mat.albedo_color = Color(0.92, 0.87, 0.80)
@@ -88,24 +112,10 @@ func init_world() -> void:
 	sw_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_load_glb_override("res://assets/models/city_v2/sidewalks_plaza.glb", sw_mat, false)
 
-	# 4. Crisp vertical stone curb walls bordering every raised sidewalk
-	var curb_mat := StandardMaterial3D.new()
-	curb_mat.albedo_color = Color(0.72, 0.67, 0.61)
-	curb_mat.roughness = 0.90
-	curb_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_load_glb_override("res://assets/models/city_v2/curbs_raised.glb", curb_mat, false)
-
-	# 5. Crisp morning painted white/cream lane dashes
-	var dash_mat := StandardMaterial3D.new()
-	dash_mat.albedo_color = Color(0.96, 0.95, 0.90)
-	dash_mat.roughness = 0.68
-	dash_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_load_glb_override("res://assets/models/city_v2/lane_markings.glb", dash_mat, false)
-
-	# 6. All ~3,500 real Overture+OSM buildings with 8 sun-baked morning Old City PBR facades + collision!
+	# 4. OSM building footprints extruded into collision-enabled facades and roofs.
 	_load_buildings_v2()
 
-	# 7. Lush morning neem/rain trees with rich natural dark-olive foliage!
+	# 5. OSM-mapped trees.
 	var tree_root := _load_glb_keep_mats("res://assets/models/city_v2/trees_morning.glb")
 	if tree_root != null:
 		var bark_m := StandardMaterial3D.new()
@@ -126,7 +136,7 @@ func init_world() -> void:
 			for tc in tn.get_children():
 				ts.append(tc)
 
-	# 8. Custom Hero Landmarks aligned on exact real OSM coordinates & 11.7° royal axis!
+	# 6. Named OSM buildings and places remain discoverable as in-world labels.
 	_load_landmarks()
 
 func _load_glb_override(path: String, mat: Material, with_collision: bool) -> Node3D:
@@ -232,88 +242,32 @@ func _load_buildings_v2() -> void:
 		for ch in n.get_children():
 			stack.append(ch)
 
-func _brighten_morning_landmark(root: Node, tint: Color = Color(1.04, 1.00, 0.94)) -> void:
-	var stack: Array[Node] = [root]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		if n is MeshInstance3D:
-			var mi := n as MeshInstance3D
-			var mesh := mi.mesh
-			if mesh != null:
-				for s in range(mesh.get_surface_count()):
-					var mat := mi.get_active_material(s)
-					if mat is StandardMaterial3D:
-						var dup := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-						if not dup.emission_enabled:
-							dup.albedo_color = dup.albedo_color * tint
-							dup.roughness = maxf(dup.roughness, 0.78)
-						else:
-							# Turn off glare on interior lantern in crisp morning daylight
-							dup.emission_energy_multiplier = 0.35
-						mi.set_surface_override_material(s, dup)
-		for ch in n.get_children():
-			stack.append(ch)
-
 func _load_landmarks() -> void:
-	# 1. Charminar dead at origin (0, 0, 0) in crisp morning ivory lime-plaster!
-	_spawn_lm("charminar", "res://assets/models/landmarks/charminar.glb", ROYAL_AXIS_ROT_Y, Color(1.02, 0.98, 0.91))
-	# 2. Mecca Masjid (SW of Charminar) in authentic Deccan carved granite
-	_spawn_lm("mecca_masjid", "res://assets/models/landmarks/mecca_masjid.glb", ROYAL_AXIS_ROT_Y, Color(0.98, 0.95, 0.90))
-	# 3. Gulzar Houz octagonal stone fountain
-	_spawn_lm("gulzar_houz", "res://assets/models/landmarks/gulzar_houz.glb", 0.0, Color(0.94, 0.90, 0.84))
-
-	# 4. Bhagyalaxmi Shrine at real OSM way/577120414 beside Charminar's SE pier
-	if ResourceLoader.exists("res://assets/models/landmarks/bhagyalaxmi_shrine.glb"):
-		var sh := (ResourceLoader.load("res://assets/models/landmarks/bhagyalaxmi_shrine.glb") as PackedScene).instantiate() as Node3D
-		sh.position = Vector3(21.0, 0.16, 8.1)
-		sh.rotation.y = ROYAL_AXIS_ROT_Y
-		_brighten_morning_landmark(sh, Color(0.98, 0.93, 0.84))
-		add_child(sh)
-
-	# 5. Char Kaman historic arches cleanly framing Gulzar Houz
-	var gh: Dictionary = landmarks_by_key.get("gulzar_houz", {})
-	if ResourceLoader.exists("res://assets/models/landmarks/kaman_arch.glb") and not gh.is_empty():
-		var k_sc := ResourceLoader.load("res://assets/models/landmarks/kaman_arch.glb") as PackedScene
-		var gh_p := Vector3(float(gh["game"]["x"]), 0.0, float(gh["game"]["z"]))
-		for lm_v in landmarks:
-			var lm: Dictionary = lm_v
-			if str(lm.get("landmark_key", "")) == "char_kaman":
-				var inst := k_sc.instantiate() as Node3D
-				var kp := Vector3(float(lm["game"]["x"]), 0.0, float(lm["game"]["z"]))
-				inst.position = kp
-				inst.rotation.y = atan2(kp.x - gh_p.x, kp.z - gh_p.z)
-				_brighten_morning_landmark(inst, Color(0.96, 0.92, 0.84))
-				add_child(inst)
-
-	# 6. Pathergatti historic colonnade arcade aligned cleanly along both sides of Pathergatti Rd!
-	var pg: Dictionary = landmarks_by_key.get("pathergatti", {})
-	if ResourceLoader.exists("res://assets/models/landmarks/pathergatti_arcade.glb") and not pg.is_empty():
-		var arc_sc := ResourceLoader.load("res://assets/models/landmarks/pathergatti_arcade.glb") as PackedScene
-		var pg_p := Vector3(float(pg["game"]["x"]), 0.16, float(pg["game"]["z"]))
-		for side in [-1.0, 1.0]:
-			for dz in [-24.0, -14.0, -4.0, 6.0, 16.0]:
-				var bay := arc_sc.instantiate() as Node3D
-				bay.position = pg_p + Vector3(side * 12.6, 0.0, dz)
-				bay.rotation.y = -PI * 0.5 if side > 0.0 else PI * 0.5
-				_brighten_morning_landmark(bay, Color(0.96, 0.91, 0.82))
-				add_child(bay)
-
-	# 7. Iconic morning Irani Chai stall cleanly on Charminar promenade apron
-	if ResourceLoader.exists("res://assets/models/street-props/irani_chai_stall.glb"):
-		var cs := (ResourceLoader.load("res://assets/models/street-props/irani_chai_stall.glb") as PackedScene).instantiate() as Node3D
-		cs.position = Vector3(13.5, 0.18, 22.0)
-		cs.rotation.y = -PI * 0.35
-		add_child(cs)
-
-func _spawn_lm(key: String, path: String, rot_y: float, tint: Color) -> void:
-	if not landmarks_by_key.has(key) or not ResourceLoader.exists(path):
-		return
-	var lm: Dictionary = landmarks_by_key[key]
-	var inst := (ResourceLoader.load(path) as PackedScene).instantiate() as Node3D
-	inst.position = Vector3(float(lm["game"]["x"]), 0.12 if key != "gulzar_houz" else 0.18, float(lm["game"]["z"]))
-	inst.rotation.y = rot_y
-	_brighten_morning_landmark(inst, tint)
-	add_child(inst)
+	for landmark_v in landmarks:
+		var landmark: Dictionary = landmark_v
+		if not bool(landmark.get("label", false)):
+			continue
+		var title := str(landmark.get("name", "")).strip_edges()
+		var game_pos: Dictionary = landmark.get("game", {})
+		if title.is_empty() or game_pos.is_empty():
+			continue
+		var label := Label3D.new()
+		label.text = title
+		label.position = Vector3(
+			float(game_pos.get("x", 0.0)),
+			maxf(float(game_pos.get("y", 0.0)) + 6.0, 9.0),
+			float(game_pos.get("z", 0.0))
+		)
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size = 48
+		label.pixel_size = 0.005
+		label.modulate = Color("fff7e6")
+		label.outline_size = 6
+		label.outline_modulate = Color(0.09, 0.12, 0.15, 0.95)
+		label.visibility_range_begin = 0.0
+		label.visibility_range_end = 560.0
+		label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(label)
 
 func get_landmark(key: String) -> Dictionary:
 	return landmarks_by_key.get(key, {})
@@ -321,19 +275,24 @@ func get_landmark(key: String) -> Dictionary:
 func nearest_road(pos: Vector3, max_dist: float = 28.0) -> Dictionary:
 	var best := {}
 	var best_d2 := max_dist * max_dist
-	for s in drivable_segments:
-		var a := Vector2(s["ax"], s["az"])
-		var b := Vector2(s["bx"], s["bz"])
-		var p := Vector2(pos.x, pos.z)
-		var v := b - a
-		var l2 := v.length_squared()
-		var t := clampf((p - a).dot(v) / l2, 0.0, 1.0) if l2 > 0.001 else 0.0
-		var cp := a + v * t
-		var d2 := p.distance_squared_to(cp)
-		if d2 < best_d2:
-			best_d2 = d2
-			var d := sqrt(d2)
-			best = {"dist": d, "on_road": d <= float(s["half_w"]) + 0.9, "pos": Vector3(cp.x, 0.0, cp.y), "seg": s}
+	var cx := int(floor(pos.x / ROAD_GRID_SIZE))
+	var cz := int(floor(pos.z / ROAD_GRID_SIZE))
+	var reach := int(ceil(max_dist / ROAD_GRID_SIZE)) + 1
+	for gx in range(cx - reach, cx + reach + 1):
+		for gz in range(cz - reach, cz + reach + 1):
+			for s in road_grid.get("%d_%d" % [gx, gz], []):
+				var a := Vector2(s["ax"], s["az"])
+				var b := Vector2(s["bx"], s["bz"])
+				var p := Vector2(pos.x, pos.z)
+				var v := b - a
+				var l2 := v.length_squared()
+				var t := clampf((p - a).dot(v) / l2, 0.0, 1.0) if l2 > 0.001 else 0.0
+				var cp := a + v * t
+				var d2 := p.distance_squared_to(cp)
+				if d2 < best_d2:
+					best_d2 = d2
+					var d := sqrt(d2)
+					best = {"dist": d, "on_road": d <= float(s["half_w"]) + 0.9, "pos": Vector3(cp.x, 0.0, cp.y), "seg": s}
 	return best
 
 func snap_to_road(pos: Vector3) -> Vector3:

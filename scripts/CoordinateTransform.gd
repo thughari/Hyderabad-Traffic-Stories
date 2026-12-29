@@ -2,7 +2,7 @@ class_name CoordinateTransform
 extends RefCounted
 ## Shared coordinate transformation module mirrored identically from
 ## tools/geography/project_coordinates.py (WGS84 EPSG:4326 <-> UTM Zone 44N EPSG:32644 <-> Godot XYZ).
-## Godot Y-up axes: +X = East, +Y = Up, +Z = South (-Z = North toward Gulzar Houz & Pathergatti).
+## Godot Y-up axes: +X = East, +Y = Up, +Z = South (-Z = North).
 
 const WGS84_A := 6378137.0
 const WGS84_F := 1.0 / 298.257223563
@@ -11,7 +11,7 @@ const WGS84_EP2 := WGS84_E2 / (1.0 - WGS84_E2)
 const UTM_K0 := 0.9996
 const UTM_LON0 := ((44.0 - 1.0) * 6.0 - 180.0 + 3.0) * PI / 180.0
 
-var origin_name: String = "Charminar"
+var origin_name: String = "Gachibowli and Financial District"
 var origin_osm_id: String = ""
 var origin_lon: float = 0.0
 var origin_lat: float = 0.0

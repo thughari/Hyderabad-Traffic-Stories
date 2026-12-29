@@ -1,26 +1,50 @@
 class_name Minimap
 extends Control
-## Real-time heading-up directional minimap rendering the actual OpenStreetMap Hyderabad road network,
-## Charminar, Gulzar Houz Fountain, Mecca Masjid, nearby traffic, pulsing stop target,
-## guiding directional arrow & line, and rotating compass North marker!
+## Real-time heading-up minimap of the Gachibowli OSM road network.
+## Click anywhere on the minimap to open the FULL interactive click-to-mark map!
+
+signal minimap_clicked
 
 var road_segments: Array = []
 var landmarks: Dictionary = {}
 var traffic_positions: Array = []
+var road_grid: Dictionary = {}
 var player_pos: Vector3 = Vector3.ZERO
 var player_yaw: float = PI
 var active_stop_pos: Vector3 = Vector3.ZERO
 var has_active_stop: bool = false
 var stop_label: String = ""
-var map_range_m: float = 240.0
+var map_range_m: float = 520.0
+const ROAD_GRID_SIZE := 250.0
+var _last_redraw_ms: int = 0
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(176, 176)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			minimap_clicked.emit()
 
 func setup(segs: Array, lm_by_key: Dictionary) -> void:
 	road_segments = segs
 	landmarks = lm_by_key
+	road_grid.clear()
+	for i in range(segs.size()):
+		var segment: Dictionary = segs[i]
+		var min_x := int(floor(minf(float(segment["ax"]), float(segment["bx"])) / ROAD_GRID_SIZE))
+		var max_x := int(floor(maxf(float(segment["ax"]), float(segment["bx"])) / ROAD_GRID_SIZE))
+		var min_z := int(floor(minf(float(segment["az"]), float(segment["bz"])) / ROAD_GRID_SIZE))
+		var max_z := int(floor(maxf(float(segment["az"]), float(segment["bz"])) / ROAD_GRID_SIZE))
+		for gx in range(min_x, max_x + 1):
+			for gz in range(min_z, max_z + 1):
+				var cell := "%d_%d" % [gx, gz]
+				if not road_grid.has(cell):
+					road_grid[cell] = []
+				(road_grid[cell] as Array).append({"id": i, "segment": segment})
 	queue_redraw()
 
 func update_state(p_pos: Vector3, p_yaw: float, stop_pos: Vector3, show_stop: bool, s_label: String, traffic_arr: Array) -> void:
@@ -30,7 +54,11 @@ func update_state(p_pos: Vector3, p_yaw: float, stop_pos: Vector3, show_stop: bo
 	has_active_stop = show_stop
 	stop_label = s_label
 	traffic_positions = traffic_arr
-	queue_redraw()
+	# Throttle minimap canvas redraw to ~10 Hz (eliminates 60 Hz full road-list redraw spikes!)
+	var now_ms := Time.get_ticks_msec()
+	if now_ms - _last_redraw_ms >= 100:
+		_last_redraw_ms = now_ms
+		queue_redraw()
 
 func _world_to_map(wx: float, wz: float, center: Vector2, rad: float) -> Vector2:
 	# Heading-up transform: player forward (+sin(yaw), +cos(yaw)) ALWAYS points STRAIGHT UP on the minimap!
@@ -53,35 +81,54 @@ func _draw() -> void:
 	draw_circle(c, rad + 3.0, Color(0.11, 0.16, 0.24, 0.88))
 	draw_arc(c, rad + 3.0, 0.0, TAU, 48, Color("ffffff"), 2.8, true)
 
-	# Helper to clip lines roughly within circle radius
-	for s in road_segments:
-		var pa := _world_to_map(float(s["ax"]), float(s["az"]), c, rad)
-		var pb := _world_to_map(float(s["bx"]), float(s["bz"]), c, rad)
-		if (pa - c).length() > rad * 1.15 and (pb - c).length() > rad * 1.15:
-			continue
-		pa = c + (pa - c).limit_length(rad - 2.0)
-		pb = c + (pb - c).limit_length(rad - 2.0)
-		var hw := str(s.get("hw", ""))
-		var w := 2.6 if hw in ["primary", "secondary"] else 1.5
-		var col := Color(0.92, 0.80, 0.62, 0.62) if hw in ["primary", "secondary", "tertiary"] else Color(0.75, 0.66, 0.58, 0.36)
-		draw_line(pa, pb, col, w, true)
+	# Helper to clip lines roughly within circle radius (fast 280-segment cap on VISIBLE roads only!)
+	var drawn_roads := {}
+	var drawn_count := 0
+	var cell_x := int(floor(player_pos.x / ROAD_GRID_SIZE))
+	var cell_z := int(floor(player_pos.z / ROAD_GRID_SIZE))
+	var reach := int(ceil(map_range_m / ROAD_GRID_SIZE)) + 1
+	for gx in range(cell_x - reach, cell_x + reach + 1):
+		for gz in range(cell_z - reach, cell_z + reach + 1):
+			for entry_v in road_grid.get("%d_%d" % [gx, gz], []):
+				var entry: Dictionary = entry_v
+				var road_id := int(entry["id"])
+				if drawn_roads.has(road_id):
+					continue
+				var s: Dictionary = entry["segment"]
+				var hw := str(s.get("hw", ""))
+				if hw in ["service", "footway", "path", "living_street"]:
+					continue
+				var pa := _world_to_map(float(s["ax"]), float(s["az"]), c, rad)
+				var pb := _world_to_map(float(s["bx"]), float(s["bz"]), c, rad)
+				if (pa - c).length() > rad * 1.10 and (pb - c).length() > rad * 1.10:
+					continue
+				drawn_roads[road_id] = true
+				drawn_count += 1
+				if drawn_count > 320:
+					break
+				pa = c + (pa - c).limit_length(rad - 2.0)
+				pb = c + (pb - c).limit_length(rad - 2.0)
+				var w := 2.6 if hw in ["primary", "secondary"] else 1.5
+				var col := Color(0.92, 0.80, 0.62, 0.62) if hw in ["primary", "secondary", "tertiary"] else Color(0.75, 0.66, 0.58, 0.36)
+				draw_line(pa, pb, col, w, true)
 
-	# Real landmarks!
-	if landmarks.has("mecca_masjid"):
-		var lm: Dictionary = landmarks["mecca_masjid"]
-		var mp := _world_to_map(float(lm["game"]["x"]), float(lm["game"]["z"]), c, rad)
-		if (mp - c).length() < rad - 5.0:
-			draw_rect(Rect2(mp - Vector2(5, 5), Vector2(10, 10)), Color("cbb398"), true)
-	if landmarks.has("gulzar_houz"):
-		var lm: Dictionary = landmarks["gulzar_houz"]
-		var gp := _world_to_map(float(lm["game"]["x"]), float(lm["game"]["z"]), c, rad)
-		if (gp - c).length() < rad - 5.0:
-			draw_circle(gp, 4.0, Color("4ad4dc"))
-	# Charminar dead at origin (0,0)
-	var cp := _world_to_map(0.0, 0.0, c, rad)
-	if (cp - c).length() < rad - 4.0:
-		draw_circle(cp, 5.5, Color("ffd166"))
-		draw_arc(cp, 5.5, 0.0, TAU, 16, Color("241820"), 1.5, true)
+	# Named buildings and places within the current radar window.
+	var font := ThemeDB.fallback_font
+	for landmark_v in landmarks.values():
+		var lm: Dictionary = landmark_v
+		var game_pos: Dictionary = lm.get("game", {})
+		if game_pos.is_empty():
+			continue
+		var landmark_pos := Vector2(float(game_pos.get("x", 0.0)), float(game_pos.get("z", 0.0)))
+		var mp := _world_to_map(landmark_pos.x, landmark_pos.y, c, rad)
+		if (mp - c).length() > rad - 5.0:
+			continue
+		draw_circle(mp, 3.2, Color("f6d58a"))
+		if player_pos.distance_to(Vector3(landmark_pos.x, 0.0, landmark_pos.y)) < map_range_m * 0.34:
+			draw_string(
+				font, mp + Vector2(5, 3), str(lm.get("name", "")).substr(0, 20),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("fff3d4")
+			)
 
 	# Live nearby traffic dots
 	for v in traffic_positions:
@@ -112,7 +159,6 @@ func _draw() -> void:
 	var n_dir := (_world_to_map(player_pos.x, player_pos.z - 100.0, c, rad) - c).normalized()
 	var n_pos := c + n_dir * (rad - 8.0)
 	draw_circle(n_pos, 8.5, Color("d85a3a"))
-	var font := ThemeDB.fallback_font
 	draw_string(font, n_pos + Vector2(-4.0, 4.5), "N", HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Color("fff8e8"))
 
 	# Player scooter chevron at center pointing straight UP
