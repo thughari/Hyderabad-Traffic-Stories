@@ -1,0 +1,42 @@
+# Godot 4 generated files
+.godot/
+.import/
+*.tmp
+
+# Godot exports and build artifacts
+build/
+dist/
+export/
+*.pck
+*.zip
+*.apk
+*.aab
+*.exe
+*.dmg
+*.app/
+*.x86_64
+*.x86_32
+
+# Blender
+*.blend1
+*.blend2
+*.blend3
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs and local environment files
+*.log
+.env
+.env.*
